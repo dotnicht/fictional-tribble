@@ -1,0 +1,25 @@
+[[workspace]]
+name = "player"
+
+# Development server (cargo leptos watch)
+bin-package = "server"
+lib-package = "frontend"
+
+site-root   = "dist"
+site-pkg-dir = "pkg"
+
+# The address the dev server listens on
+site-addr  = "0.0.0.0:3000"
+
+# Reload on CSS or asset change
+reload-port = 3001
+
+# Path to the end-to-end test binary (not required)
+# end2end-cmd = ""
+
+browserquery = "defaults"
+
+# Assets to copy into dist/
+assets-dir = "crates/frontend/style"
+
+style-file  = "crates/frontend/style/main.css"

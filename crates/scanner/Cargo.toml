@@ -1,0 +1,25 @@
+[package]
+name = "scanner"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "scanner"
+path = "src/main.rs"
+
+[dependencies]
+shared     = { path = "../shared" }
+tokio      = { workspace = true }
+sqlx       = { version = "0.8", features = ["postgres", "uuid", "chrono", "runtime-tokio-rustls"] }
+lofty      = "0.22"
+walkdir    = "2"
+rayon      = "1"
+uuid       = { workspace = true }
+anyhow     = { workspace = true }
+thiserror  = { workspace = true }
+tracing    = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap       = { version = "4", features = ["derive"] }
+dotenvy    = "0.15"
+tokio-util = { version = "0.7" }
+futures    = "0.3"

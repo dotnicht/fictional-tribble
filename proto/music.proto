@@ -1,0 +1,206 @@
+syntax = "proto3";
+package music;
+
+// ─── Common types ────────────────────────────────────────────────────────────
+
+message Pagination {
+    int32 page     = 1;
+    int32 per_page = 2;
+}
+
+// ─── Artist ──────────────────────────────────────────────────────────────────
+
+message Artist {
+    string id        = 1;
+    string name      = 2;
+    string name_sort = 3;
+}
+
+message ListArtistsRequest  { Pagination pagination = 1; }
+message ListArtistsResponse { repeated Artist artists = 1; int32 total = 2; }
+message GetArtistRequest    { string id = 1; }
+message GetArtistResponse   { Artist artist = 1; repeated Album albums = 2; }
+
+service ArtistService {
+    rpc ListArtists (ListArtistsRequest)  returns (ListArtistsResponse);
+    rpc GetArtist   (GetArtistRequest)    returns (GetArtistResponse);
+}
+
+// ─── Album ───────────────────────────────────────────────────────────────────
+
+message Album {
+    string id          = 1;
+    string title       = 2;
+    string title_sort  = 3;
+    string artist_id   = 4;
+    string artist_name = 5;
+    int32  year        = 6;
+    bool   has_cover   = 7;
+}
+
+message ListAlbumsRequest {
+    Pagination pagination = 1;
+    string artist_id = 2;
+    int32  year      = 3;
+}
+message ListAlbumsResponse { repeated Album albums = 1; int32 total = 2; }
+message GetAlbumRequest    { string id = 1; }
+message GetAlbumResponse   { Album album = 1; repeated Track tracks = 2; }
+
+service AlbumService {
+    rpc ListAlbums (ListAlbumsRequest) returns (ListAlbumsResponse);
+    rpc GetAlbum   (GetAlbumRequest)   returns (GetAlbumResponse);
+}
+
+// ─── Genre ───────────────────────────────────────────────────────────────────
+
+message Genre {
+    string id          = 1;
+    string name        = 2;
+    int32  track_count = 3;
+}
+
+message ListGenresRequest      {}
+message ListGenresResponse     { repeated Genre genres = 1; }
+message GetGenreTracksRequest  { string id = 1; Pagination pagination = 2; }
+message GetGenreTracksResponse { repeated Track tracks = 1; int32 total = 2; }
+
+service GenreService {
+    rpc ListGenres      (ListGenresRequest)      returns (ListGenresResponse);
+    rpc GetGenreTracks  (GetGenreTracksRequest)   returns (GetGenreTracksResponse);
+}
+
+// ─── Track ───────────────────────────────────────────────────────────────────
+
+message Track {
+    string id            = 1;
+    string title         = 2;
+    string title_sort    = 3;
+    string artist_id     = 4;
+    string artist_name   = 5;
+    string album_id      = 6;
+    string album_title   = 7;
+    string genre_id      = 8;
+    string genre_name    = 9;
+    int32  track_number  = 10;
+    int32  disc_number   = 11;
+    int32  year          = 12;
+    float  duration_secs = 13;
+    int32  bitrate_kbps  = 14;
+    string codec         = 15;
+    int32  play_count    = 16;
+    string last_played   = 17;
+}
+
+message ListTracksRequest {
+    Pagination pagination = 1;
+    string artist_id = 2;
+    string album_id  = 3;
+    string genre_id  = 4;
+    int32  year      = 5;
+    string sort      = 6;
+}
+message ListTracksResponse   { repeated Track tracks = 1; int32 total = 2; }
+message GetTrackRequest      { string id = 1; }
+message GetTrackResponse     { Track track = 1; }
+message DeleteTrackRequest   { string id = 1; }
+message DeleteTrackResponse  {}
+message RecordPlayRequest    { string id = 1; }
+message RecordPlayResponse   { int32 play_count = 1; }
+
+message UpdateTrackRequest {
+    string id           = 1;
+    optional string title        = 2;
+    optional int32  track_number = 3;
+    optional int32  disc_number  = 4;
+    optional int32  year         = 5;
+}
+message UpdateTrackResponse { Track track = 1; }
+
+service TrackService {
+    rpc ListTracks   (ListTracksRequest)   returns (ListTracksResponse);
+    rpc GetTrack     (GetTrackRequest)     returns (GetTrackResponse);
+    rpc UpdateTrack  (UpdateTrackRequest)  returns (UpdateTrackResponse);
+    rpc DeleteTrack  (DeleteTrackRequest)  returns (DeleteTrackResponse);
+    rpc RecordPlay   (RecordPlayRequest)   returns (RecordPlayResponse);
+}
+
+// ─── Search ──────────────────────────────────────────────────────────────────
+
+message SearchRequest {
+    string query = 1;
+    int32  limit = 2;
+}
+message SearchResponse {
+    repeated Track  tracks  = 1;
+    repeated Album  albums  = 2;
+    repeated Artist artists = 3;
+}
+
+service SearchService {
+    rpc Search (SearchRequest) returns (SearchResponse);
+}
+
+// ─── Playlist ────────────────────────────────────────────────────────────────
+
+message Playlist {
+    string id          = 1;
+    string name        = 2;
+    string description = 3;
+    int32  track_count = 4;
+}
+
+message ListPlaylistsRequest  { Pagination pagination = 1; }
+message ListPlaylistsResponse { repeated Playlist playlists = 1; int32 total = 2; }
+
+message CreatePlaylistRequest  { string name = 1; string description = 2; }
+message CreatePlaylistResponse { Playlist playlist = 1; }
+
+message GetPlaylistRequest  { string id = 1; }
+message GetPlaylistResponse { Playlist playlist = 1; repeated Track tracks = 2; }
+
+message UpdatePlaylistRequest  { string id = 1; string name = 2; string description = 3; }
+message UpdatePlaylistResponse { Playlist playlist = 1; }
+
+message DeletePlaylistRequest  { string id = 1; }
+message DeletePlaylistResponse {}
+
+message AddTracksRequest  { string playlist_id = 1; repeated string track_ids = 2; }
+message AddTracksResponse { int32 track_count = 1; }
+
+message RemoveTrackRequest  { string playlist_id = 1; string track_id = 2; }
+message RemoveTrackResponse {}
+
+message TrackPosition      { string track_id = 1; int32 position = 2; }
+message ReorderRequest     { string playlist_id = 1; repeated TrackPosition positions = 2; }
+message ReorderResponse    {}
+
+service PlaylistService {
+    rpc ListPlaylists   (ListPlaylistsRequest)   returns (ListPlaylistsResponse);
+    rpc CreatePlaylist  (CreatePlaylistRequest)   returns (CreatePlaylistResponse);
+    rpc GetPlaylist     (GetPlaylistRequest)       returns (GetPlaylistResponse);
+    rpc UpdatePlaylist  (UpdatePlaylistRequest)   returns (UpdatePlaylistResponse);
+    rpc DeletePlaylist  (DeletePlaylistRequest)   returns (DeletePlaylistResponse);
+    rpc AddTracks       (AddTracksRequest)         returns (AddTracksResponse);
+    rpc RemoveTrack     (RemoveTrackRequest)       returns (RemoveTrackResponse);
+    rpc Reorder         (ReorderRequest)           returns (ReorderResponse);
+}
+
+// ─── Scan ────────────────────────────────────────────────────────────────────
+
+message TriggerScanRequest  { string root_path = 1; }
+message TriggerScanResponse { string job_id = 1; }
+
+message GetScanJobRequest  { string job_id = 1; }
+message GetScanJobResponse {
+    string job_id       = 1;
+    string status       = 2;
+    int32  total_files  = 3;
+    int32  scanned_files = 4;
+    string error_msg    = 5;
+}
+
+service ScanService {
+    rpc TriggerScan (TriggerScanRequest) returns (TriggerScanResponse);
+    rpc GetScanJob  (GetScanJobRequest)  returns (GetScanJobResponse);
+}

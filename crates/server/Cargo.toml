@@ -1,0 +1,39 @@
+[package]
+name = "server"
+edition.workspace = true
+version.workspace = true
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+[dependencies]
+shared     = { path = "../shared" }
+tokio      = { workspace = true }
+tonic      = { workspace = true }
+tonic-web  = "0.12"
+prost      = { workspace = true }
+axum       = { version = "0.8", features = ["macros"] }
+axum-extra = { version = "0.10", features = ["typed-header"] }
+tower      = "0.5"
+tower-http = { version = "0.6", features = ["cors", "fs", "trace"] }
+sqlx       = { version = "0.8", features = ["postgres", "uuid", "chrono", "runtime-tokio-rustls"] }
+serde      = { workspace = true }
+serde_json = { workspace = true }
+uuid       = { workspace = true }
+chrono     = { workspace = true }
+anyhow     = { workspace = true }
+thiserror  = { workspace = true }
+tracing    = { workspace = true }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio-util = { version = "0.7", features = ["io"] }
+futures    = "0.3"
+tokio-stream = { version = "0.1", features = ["sync"] }
+walkdir    = "2"
+mime_guess = "2.0"
+dotenvy    = "0.15"
+http       = "1"
+bytes      = "1"
+
+[build-dependencies]
+tonic-build = "0.12"
